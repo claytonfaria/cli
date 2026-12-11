@@ -1,4 +1,12 @@
-export type AuthStage = 'configuration' | 'pty-startup' | 'device-code-generation' | 'browser-login' | 'session-prewarm'
+export type AuthStage =
+  | 'configuration'
+  | 'installed-cli'
+  | 'test-account-credentials'
+  | 'test-account-login'
+  | 'pty-startup'
+  | 'device-code-generation'
+  | 'browser-login'
+  | 'session-prewarm'
 
 export interface AuthConfig {
   email: string
@@ -128,7 +136,8 @@ function isRetryableAuthFailure(stage: AuthStage, reason: string): boolean {
     (stage === 'device-code-generation' && reason === 'timeout') ||
     (stage === 'browser-login' &&
       (reason === 'page-load' || reason === 'login-form' || reason === 'cli-confirmation-timeout')) ||
-    (stage === 'session-prewarm' && reason.endsWith('-page-load'))
+    (stage === 'session-prewarm' && reason.endsWith('-page-load')) ||
+    (stage === 'test-account-credentials' && (reason === 'not-ready' || reason === 'unavailable'))
   )
 }
 

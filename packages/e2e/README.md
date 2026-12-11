@@ -40,7 +40,17 @@ To select one shard locally:
 pnpm --filter e2e exec playwright test --project remote --shard 1/2
 ```
 
-Set `E2E_CLI_BIN` to the `bin/run.js` of an installed `@shopify/cli` to test it instead of the source CLI. Release E2E does this with the release tarball installed globally. Apps are still created from the source `create-app` with `--local`, and the login turns the installed CLI's auto-upgrade off first.
+Set `E2E_CLI_BIN` to the `bin/run.js` of an installed `@shopify/cli` to test it instead of the source CLI. Release E2E does this with the release tarball installed globally. Apps are still created from the source `create-app` with `--local`. Global auth turns the installed CLI's auto-upgrade off for the whole run, so the CLI under test can't replace itself. On macOS and Windows, where that setting is your own, the run turns it back on afterwards if it was on.
+
+### Identity test account
+
+Set `E2E_TEST_ACCOUNT_ID`, `E2E_TEST_ACCOUNT_READER_SECRET` and `E2E_TEST_ACCOUNT_TOKEN_SECRET` to log in as an Identity test account instead of `E2E_ACCOUNT_EMAIL` and `E2E_ACCOUNT_PASSWORD`. Identity doesn't throttle or show a captcha to a test account. Setting only some of the three is a configuration error.
+
+- `E2E_TEST_ACCOUNT_ID` is the test-account configuration's UUID. The account's password is derived from it, so keep it in Actions secrets like a password. The configuration's owner app must be the CLI's OAuth app.
+- `E2E_TEST_ACCOUNT_READER_SECRET` is the `shopify_cli_e2e` client's secret for Core's test-account credentials endpoint.
+- `E2E_TEST_ACCOUNT_TOKEN_SECRET` is the same client's secret for the `oauth-tokens` endpoint, a separate secret.
+
+At the start of a run, the harness has Identity mint a token set for the CLI's default scopes and runs `auth login` with it in `SHOPIFY_CLI_IDENTITY_TOKEN` and `SHOPIFY_CLI_REFRESH_TOKEN`, so no browser login runs. Only that process gets the tokens. Instead of visiting admin and the Dev Dashboard, the harness adds the account's `_merchant_essential` cookie to the browser session. The cleanup scripts add the cookie when no saved browser session works. The auth setup records no Playwright trace in this mode.
 
 ## Store lifecycle coverage
 

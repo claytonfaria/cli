@@ -1,4 +1,5 @@
 import {TEST_TIMEOUT} from './setup/constants.js'
+import {isTestAccountMode} from './setup/test-account.js'
 import {config} from 'dotenv'
 import {defineConfig} from '@playwright/test'
 
@@ -33,11 +34,23 @@ export default defineConfig({
         'tests/persistent-stores.spec.ts',
         'tests/dashboard.spec.ts',
         'tests/toml-syntax.spec.ts',
+        'tests/test-account.spec.ts',
+        'tests/cli-scopes.spec.ts',
+        'tests/installed-cli.spec.ts',
       ],
     },
     {
       name: 'remote-auth',
       testMatch: 'setup/global-auth.setup.ts',
+      teardown: 'remote-auth-teardown',
+      // Traces record the parameters of each call, so a test-account login's would hold the session
+      // cookie it adds. CI uploads traces publicly.
+      use: isTestAccountMode() ? {trace: 'off'} : {},
+    },
+    {
+      // Turns back on a developer's auto-upgrade setting that global auth turned off for the run.
+      name: 'remote-auth-teardown',
+      testMatch: 'setup/global-auth.teardown.ts',
     },
     {
       name: 'remote',
@@ -50,6 +63,9 @@ export default defineConfig({
         'tests/persistent-stores.spec.ts',
         'tests/dashboard.spec.ts',
         'tests/toml-syntax.spec.ts',
+        'tests/test-account.spec.ts',
+        'tests/cli-scopes.spec.ts',
+        'tests/installed-cli.spec.ts',
       ],
       dependencies: ['remote-auth'],
     },
